@@ -1,0 +1,473 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Put na Everest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Raspored: široki visinski profil rute s postajama, uz njega panel odabrane postaje; na telefonu panel ide ispod profila. */
+:root{
+  --font-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --bg:#E9EFF2;
+  --surface:#F6F9FA;
+  --ink:#11262F;
+  --muted:#506570;
+  --line:#C6D3D9;
+  --route:#C25A00;
+  --zone:rgba(168,52,86,.11);
+  --zone-ink:#8C2B49;
+  --peak:#FFFFFF;
+  --base:#B4C6CF;
+  --back:#D3E0E6;
+  --chip:#DCE6EB;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B171E; --surface:#122530; --ink:#E5EEF2; --muted:#93A9B4; --line:#25404D;
+    --route:#FFB04A; --zone:rgba(230,100,140,.13); --zone-ink:#F08DAB;
+    --peak:#CFE0E9; --base:#1B3644; --back:#16303C; --chip:#1A303B;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B171E; --surface:#122530; --ink:#E5EEF2; --muted:#93A9B4; --line:#25404D;
+  --route:#FFB04A; --zone:rgba(230,100,140,.13); --zone-ink:#F08DAB;
+  --peak:#CFE0E9; --base:#1B3644; --back:#16303C; --chip:#1A303B;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--font-body); font-size:15px; line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:24px 40px;
+}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font:500 12px/1.2 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+h1{font:700 clamp(40px,8vw,72px)/.92 var(--font-display);text-transform:uppercase;letter-spacing:.005em;margin:0 0 10px;text-wrap:balance}
+.lede{max-width:62ch;color:var(--muted);margin:0 0 22px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.map{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px 0;min-width:0;overflow:hidden}
+#chart{min-width:0}
+#chart svg{display:block;max-width:100%}
+.ax{font:11px var(--font-mono);fill:var(--muted)}
+.zl{font:500 10.5px var(--font-mono);letter-spacing:.1em;fill:var(--zone-ink)}
+.nm{font:600 12.5px var(--font-body);fill:var(--ink)}
+.el{font:11px var(--font-mono);fill:var(--muted)}
+.lh{font:11px var(--font-mono);fill:var(--muted)}
+.halo{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+.st{cursor:pointer;outline:none}
+.dot{fill:var(--surface);stroke:var(--route);stroke-width:2.5}
+.dot.on{fill:var(--route)}
+.st:hover .dot{fill:var(--route)}
+.st:focus-visible .dot{stroke-width:5}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 14px;position:relative;scrollbar-width:thin}
+.chip{flex:none;scroll-snap-align:center;min-height:46px;text-align:left;font:inherit;color:var(--ink);background:var(--chip);border:0;border-radius:8px;padding:7px 12px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.chip .cn{font-weight:600;font-size:13px;white-space:nowrap}
+.chip .ce{font:11.5px var(--font-mono);color:var(--muted);white-space:nowrap}
+.chip[aria-current="true"]{background:var(--surface);box-shadow:inset 0 0 0 2px var(--route)}
+.chip:focus-visible{outline:2px solid var(--route);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.photo{position:relative;aspect-ratio:16/9;max-width:100%;background:var(--base);overflow:hidden}
+.photo svg,.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;left:10px;bottom:10px;background:rgba(8,20,28,.62);color:#fff;font:500 11px var(--font-mono);padding:3px 8px;border-radius:4px}
+.pact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 18px;border-bottom:1px solid var(--line);font-size:13px}
+.btn{font:inherit;font-size:13px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+.btn:focus-within,.btn:focus-visible{outline:2px solid var(--route);outline-offset:2px}
+.pact a{color:var(--ink);text-underline-offset:3px}
+.pbody{padding:16px 18px 20px}
+.kicker{font:500 12px/1.2 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+h2{font:700 36px/1 var(--font-display);text-transform:uppercase;margin:0}
+.sub{color:var(--muted);margin:4px 0 12px}
+.elevrow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.big{font:600 60px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.unit{font:500 20px var(--font-mono);color:var(--muted)}
+.approx{font:500 14px var(--font-mono);color:var(--muted)}
+.enote{color:var(--muted);font-size:13.5px;margin:6px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:0 0 18px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+.stat dt{font:500 10.5px/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.stat dd{font:500 21px/1.1 var(--font-mono);font-variant-numeric:tabular-nums;margin:0;white-space:nowrap}
+.stat small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3;margin-top:4px}
+h3{font:600 12px/1.2 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.facts{list-style:none;margin:0;padding:0}
+.facts li{border-top:1px solid var(--line);padding:10px 0;font-size:14.5px}
+.facts li:first-child{border-top:0}
+.foot{max-width:80ch;color:var(--muted);font-size:12.5px;margin:22px 0 0}
+.foot a{color:var(--ink);text-underline-offset:3px}
+@media (prefers-reduced-motion:no-preference){.chip,.dot{transition:background .15s,fill .15s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Južna ruta · Nepal</p>
+    <h1>Put na Everest</h1>
+    <p class="lede">Od Base Campa na 5 364 m do vrha na 8 849 m: kroz Khumbu Icefall, Western Cwm i Južno sedlo. Odaberi postaju na profilu ili u nizu ispod njega.</p>
+  </header>
+  <div class="layout">
+    <section class="map" aria-label="Visinski profil rute">
+      <div id="chart"></div>
+      <nav id="chips" class="chips" aria-label="Postaje na ruti"></nav>
+    </section>
+    <aside id="panel" class="panel" aria-live="polite"></aside>
+  </div>
+  <p class="foot">Visine su uobičajeno navedene vrijednosti za južnu rutu; stvarni položaj kampova mijenja se od sezone do sezone. Temperatura je procjena iz klimatskog prosjeka za današnji datum i doba dana na Everestu, ne mjerenje uživo. Tlak i točka ključanja izračunati su iz standardne atmosfere. Slike postaja su ilustracije. Prognozu uživo potraži na <a href="https://www.mountain-forecast.com/peaks/Mount-Everest" target="_blank" rel="noopener">mountain-forecast.com</a>.</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+var SUMMIT=8849, DINARA=1831;
+var S=[
+ {id:'bc',t:0,elev:5364,name:'Base Camp',sub:'Južni Base Camp, Nepal',commons:'Everest Base Camp Nepal',facts:[
+  'Kamp stoji na ledenjaku Khumbu. Led se polako pomiče, pa se mjesta za šatore moraju stalno ravnati.',
+  'Zraka ovdje ima oko pola nego na razini mora. Penjači tjednima aklimatiziraju prije prvog uspona kroz Icefall.',
+  'Do kampa se od Lukle (oko 2 850 m) pješači obično osam do devet dana. Sezona penjanja je u proljeće, a vrhunac je u svibnju.']},
+ {id:'icefall',t:0.09,elev:5800,approx:true,name:'Khumbu Icefall',sub:'Ledeni slap na ulazu u dolinu',commons:'Khumbu Icefall',facts:[
+  'Ledenjak se ovdje strmo lomi u serake i pukotine i pomiče oko metar na dan, pa se ruta svake sezone postavlja iznova.',
+  'Tim šerpa poznat kao Icefall Doctors svake sezone postavlja ljestve i užad preko pukotina.',
+  'Penjači prolaze rano ujutro dok je led smrznut. Lavina je 18. travnja 2014. ovdje usmrtila 16 nepalskih vodiča, što je jedna od najsmrtonosnijih nesreća na Everestu.']},
+ {id:'c1',t:0.2,elev:6065,name:'Camp 1',sub:'Ulaz u Western Cwm',commons:'Everest Camp 1 Western Cwm',facts:[
+  'Camp 1 je na izlazu iz Icefalla, na ulazu u Western Cwm. Cwm je velška riječ za dolinu, a ime joj je 1921. dao George Mallory.',
+  'Pukotine u dolini često prekriva snijeg, zato se kreće po označenoj stazi osiguranoj užetom.',
+  'Iznad 6 000 m tijelo se više ne može potpuno prilagoditi. Zato se penjači nakon boravka u višim kampovima vraćaju niže da se oporave.']},
+ {id:'c2',t:0.36,elev:6400,name:'Camp 2',sub:'Napredni Base Camp',commons:'Everest Camp 2 Advanced Base Camp',facts:[
+  'Camp 2 je u zatvorenom kotlu koji odbija sunce od snijega. Danju je u šatoru na suncu toplo, a noću temperatura pada daleko ispod nule.',
+  'Ovdje su kuhinjski i blagovaonski šatori te zalihe za gornje kampove. Lhotse Face počinje odmah iznad.',
+  'Dodatni kisik većina penjača počinje koristiti najkasnije od Camp 3.']},
+ {id:'c3',t:0.52,elev:7200,name:'Camp 3',sub:'Na Lhotse Faceu',commons:'Everest Camp 3 Lhotse Face',facts:[
+  'Šatori su na ledenim policama uklesanim u Lhotse Face, ledeni zid visok oko 1 100 m i nagnut 40 do 50 stupnjeva.',
+  'Zid se penje po fiksnim užadima koje postavlja tim šerpa.',
+  'Na 7 200 m kamp je viši od svakog vrha izvan Azije. Aconcagua, najviša izvan Azije, ima 6 961 m.']},
+ {id:'c4',t:0.68,elev:7906,name:'Camp 4',sub:'Južno sedlo',commons:'Everest South Col Camp 4',facts:[
+  'Kamenito sedlo između Everesta i Lhotsea, izloženo vjetru. Ovo je posljednji kamp prije zone smrti iznad 8 000 m.',
+  'Penjači ovdje ostaju samo nekoliko sati: odmor, kisik i polazak za vrh u noćnim satima.',
+  'Vrh je odavde 943 m više, a uspon i povratak često traju 12 do 18 sati.']},
+ {id:'balcony',t:0.8,elev:8400,approx:true,name:'The Balcony',sub:'Polica na grebenu',commons:'Everest Balcony southeast ridge',facts:[
+  'Mala polica na jugoistočnom grebenu. Penjači ovdje često mijenjaju prazne boce kisika za pune.',
+  'Po vedrom danu odavde se vide Makalu i Kangchenjunga, dva od najviših vrhova svijeta.',
+  'Do vrha je odavde oko 450 m uspona, ali to je često najsporiji dio puta jer je greben strm i izložen.']},
+ {id:'south-summit',t:0.9,elev:8749,name:'Južni vrh',sub:'Zadnji veliki uspon',commons:'Everest South Summit Hillary Step',facts:[
+  'Južni vrh je zadnji veliki uspon prije pravog vrha. Odavde se uskim grebenom, takozvanim Cornice Traverse, ide prema Hillary Stepu.',
+  'Hillary Step bio je stjenoviti stup visok oko 12 m, nazvan po Edmundu Hillaryju. Izvješća iz 2017. govore da se nakon potresa 2015. promijenio, ali se stručnjaci oko toga ne slažu.',
+  'Vodiči obično određuju vrijeme okretanja, oko 13 do 14 sati. Tko do tada nije blizu vrha, vraća se.']},
+ {id:'summit',t:1,elev:8849,name:'Vrh Everesta',sub:'Najviša točka na Zemlji',commons:'Mount Everest summit',facts:[
+  'Službena visina je 8 848,86 m. Nepal i Kina objavili su je zajedno 8. prosinca 2020.',
+  'Prvi uspon: Edmund Hillary i Tenzing Norgay, 29. svibnja 1953. Prvi uspon bez dodatnog kisika: Reinhold Messner i Peter Habeler, 1978.',
+  'Vrh je građen od morskog vapnenca s fosilima, ostatka dna drevnog oceana Tethys koji se podigao sudarom Indije i Azije.']}
+];
+
+var $=function(s){return document.querySelector(s)};
+var chartEl=$('#chart'), chipsEl=$('#chips'), panelEl=$('#panel');
+var sel=0, focusChart=false, photos={}, lastW=0;
+
+function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+function dec(n){return n.toFixed(1).replace('.',',')}
+function deg(t){var r=Math.round(t);return (r<0?'−':'')+Math.abs(r)+' °C'}
+function elevText(s){return (s.approx?'≈ ':'')+fmt(s.elev)+' m'}
+
+/* ---- klima i atmosfera ---- */
+var BC_MEAN=[-14,-12,-9,-6,-3,0,1,0,-2,-6,-10,-12];
+function nepalNow(){
+  var t=new Date(Date.now()+5.75*3600000), h=t.getUTCHours(), mi=t.getUTCMinutes();
+  return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),h:h+mi/60,
+    label:(h<10?'0':'')+h+':'+(mi<10?'0':'')+mi};
+}
+function tempAt(z){
+  var n=nepalNow(), dim=new Date(Date.UTC(n.y,n.m,0)).getUTCDate();
+  var pos=(n.m-1)+(n.d-0.5)/dim-0.5, i0=Math.floor(pos), fr=pos-i0;
+  var a=BC_MEAN[(i0+12)%12], b=BC_MEAN[(i0+13)%12];
+  var mean=a+(b-a)*fr-6.2*(z-5364)/1000;
+  var amp=7-3.5*(z-5364)/3485;
+  return mean+amp*Math.cos(2*Math.PI*(n.h-13)/24);
+}
+function pressure(z){return Math.pow(1-2.25577e-5*z,5.25588)}
+function boiling(z){
+  var p=pressure(z)*760;
+  return 1730.63/(8.07131-Math.log(p)/Math.LN10)-233.426;
+}
+
+/* ---- ilustracije postaja ---- */
+function mix(a,b,f){return 'rgb('+a.map(function(v,k){return Math.round(v+(b[k]-v)*f)}).join(',')+')'}
+function rng(seed){var a=seed*9301+49297;return function(){a=(a*9301+49297)%233280;return a/233280}}
+function ridge(r,y0,amp,n,fill){
+  var p=['0,180'],i;
+  for(i=0;i<=n;i++){p.push((i*320/n).toFixed(1)+','+(y0-r()*amp).toFixed(1))}
+  p.push('320,180');
+  return '<polygon points="'+p.join(' ')+'" fill="'+fill+'"/>';
+}
+var TENT=['#E8590C','#F5B301','#2F80ED','#D6336C','#2F9E44'];
+function tent(x,y,s,c){
+  return '<polygon points="'+x+','+y+' '+(x+12*s)+','+y+' '+(x+6*s)+','+(y-9*s)+'" fill="'+c+'"/>';
+}
+function flags(x1,y1,x2,y2,n){
+  var o='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#3a4650" stroke-width=".8"/>',k,t,x,y;
+  var col=['#2F6FDE','#F4F4F4','#D93A3A','#2F9E44','#F5B301'];
+  for(k=0;k<n;k++){t=(k+.5)/n;x=x1+(x2-x1)*t;y=y1+(y2-y1)*t;
+    o+='<rect x="'+(x-3).toFixed(1)+'" y="'+y.toFixed(1)+'" width="6" height="7" fill="'+col[k%5]+'"/>';}
+  return o;
+}
+var SNOW='#F3F8FB';
+var FEATURE={
+ 'bc':function(r){
+   var o=ridge(r,150,10,10,SNOW),k;
+   for(k=0;k<10;k++){o+=tent(16+k*29+(k%2)*6,162+(k%3)*4,1,TENT[k%5])}
+   return o+flags(28,106,132,94,9)+'<line x1="28" y1="106" x2="28" y2="120" stroke="#3a4650"/><line x1="132" y1="94" x2="132" y2="112" stroke="#3a4650"/>';},
+ 'icefall':function(r){
+   var o=ridge(r,152,8,10,SNOW),k,x,h;
+   for(k=0;k<8;k++){x=10+k*40;h=26+r()*34;
+     o+='<polygon points="'+x+',172 '+(x+8)+','+(172-h)+' '+(x+18)+','+(172-h+10)+' '+(x+30)+',172" fill="#E3F0F7" stroke="#9DB9C8" stroke-width=".8"/>';}
+   o+='<polygon points="118,180 148,138 172,138 150,180" fill="#0E2A3B"/>';
+   o+='<line x1="130" y1="158" x2="176" y2="144" stroke="#CDD2D6" stroke-width="1.4"/><line x1="133" y1="163" x2="179" y2="149" stroke="#CDD2D6" stroke-width="1.4"/>';
+   for(k=0;k<7;k++){var q=k/6;o+='<line x1="'+(130+46*q)+'" y1="'+(158-14*q)+'" x2="'+(133+46*q)+'" y2="'+(163-14*q)+'" stroke="#CDD2D6" stroke-width="1"/>'}
+   return o+'<circle cx="154" cy="149" r="2.6" fill="#E8590C"/>';},
+ 'c1':function(r){
+   var o='<polygon points="0,70 70,40 112,150 0,180" fill="#5D7482"/><polygon points="320,60 250,40 214,150 320,180" fill="#6E8794"/>'+ridge(r,160,6,8,SNOW),k;
+   for(k=0;k<3;k++){o+=tent(130+k*20,162+k%2*3,1,TENT[k])}
+   return o;},
+ 'c2':function(r){
+   var o='<polygon points="0,70 70,40 112,150 0,180" fill="#5D7482"/><polygon points="320,60 250,40 214,150 320,180" fill="#6E8794"/><polygon points="132,62 188,62 214,152 108,152" fill="#F7FBFD" opacity=".92"/>'+ridge(r,160,6,8,SNOW),k;
+   for(k=0;k<6;k++){o+=tent(108+k*17,163+k%2*3,1,TENT[k%5])}
+   return o;},
+ 'c3':function(r){
+   var o='<polygon points="0,40 320,150 320,180 0,180" fill="#EEF5F9"/><polygon points="0,40 320,150 320,160 0,52" fill="#C5D8E3"/>';
+   o+='<line x1="40" y1="56" x2="300" y2="146" stroke="#E8590C" stroke-width="1"/>';
+   return o+tent(178,126,1.3,TENT[0])+tent(200,133,1.3,TENT[2]);},
+ 'c4':function(r){
+   var o='<polygon points="0,62 60,32 132,120 152,152 0,152" fill="#7B8F9B"/><polygon points="320,20 250,36 190,110 170,152 320,152" fill="#8FA3AE"/>'+ridge(r,152,5,9,SNOW);
+   o+='<path d="M250,36 C282,28 300,46 320,40" stroke="#fff" stroke-width="5" opacity=".6" fill="none" stroke-linecap="round"/>';
+   return o+tent(138,158,1,TENT[0])+tent(160,160,1,TENT[1]);},
+ 'balcony':function(r){
+   var o='<polygon points="0,172 0,142 120,112 170,100 320,40 320,180" fill="#EAF3F8"/><polygon points="0,172 0,142 120,112 120,128 0,162" fill="#8CA2AF"/>';
+   o+='<rect x="148" y="98" width="30" height="4" fill="#9FB4C0"/>';
+   o+='<rect x="154" y="90" width="3" height="8" fill="#E8590C"/><rect x="159" y="90" width="3" height="8" fill="#E8590C"/><rect x="164" y="90" width="3" height="8" fill="#F5B301"/>';
+   return o+'<circle cx="172" cy="94" r="2.6" fill="#2F80ED"/>';},
+ 'south-summit':function(r){
+   var o='<polygon points="200,72 268,24 320,42 320,66" fill="#F7FBFD"/><polygon points="268,24 320,42 320,66 290,56" fill="#BCD0DB"/>';
+   o+='<polygon points="0,152 92,104 200,72 320,56 320,180 0,180" fill="#EAF3F8"/><polygon points="0,152 92,104 200,72 200,84 92,116 0,166" fill="#8CA2AF"/>';
+   return o+'<circle cx="150" cy="88" r="2.6" fill="#E8590C"/>';},
+ 'summit':function(r){
+   var o='<polygon points="50,180 160,42 270,180" fill="#EEF5F9"/><polygon points="160,42 270,180 196,180" fill="#B8CEDA"/>';
+   o+='<line x1="160" y1="42" x2="160" y2="26" stroke="#d9dde0" stroke-width="1.2"/>'+flags(160,28,196,36,6);
+   return o+'<circle cx="154" cy="50" r="2.6" fill="#E8590C"/>';}
+};
+function scene(st){
+  var i=S.indexOf(st), f=(st.elev-5364)/3485, r=rng(i+3), k;
+  var sky1=mix([140,184,214],[10,28,58],f), sky2=mix([224,238,246],[78,112,156],f);
+  var o='<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustracija: '+st.name+'"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky1+'"/><stop offset="1" stop-color="'+sky2+'"/></linearGradient></defs><rect width="320" height="180" fill="url(#sk)"/>';
+  if(f>.5){for(k=0;k<18;k++){o+='<circle cx="'+(r()*320).toFixed(0)+'" cy="'+(r()*70).toFixed(0)+'" r=".9" fill="#fff" opacity=".7"/>'}}
+  o+='<circle cx="268" cy="36" r="14" fill="#fff" opacity=".85"/>';
+  o+=ridge(r,112,38,11,mix([150,176,194],[60,84,112],f));
+  o+=ridge(r,134,30,9,mix([196,214,226],[110,138,164],f));
+  o+=FEATURE[st.id](r);
+  return o+'</svg>';
+}
+
+/* ---- profil rute ---- */
+function renderChart(){
+  var w=Math.max(280,Math.floor(chartEl.clientWidth)||700);
+  lastW=w;
+  var compact=w<560, H=Math.round(Math.min(Math.max(w*0.58,300),470));
+  var padL=compact?44:54, padR=compact?14:22, padT=16, padB=22;
+  var plotW=w-padL-padR, plotH=H-padT-padB, yMin=5100, yMax=9000;
+  function Y(e){return padT+(yMax-e)/(yMax-yMin)*plotH}
+  function X(t){return padL+plotW*(0.04+0.8*t)}
+  var P=S.map(function(s){return [X(s.t),Y(s.elev)]});
+  function pts(a){return a.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')}
+  function path(a,b){return 'M'+P.slice(a,b+1).map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' L')}
+  var sc=compact?0.7:1, top=[], i, k;
+  for(i=0;i<S.length;i++){
+    top.push(P[i]);
+    var n=S[i+1];
+    if(n){for(k=1;k<=2;k++){
+      var u=k/3;
+      top.push([X(S[i].t+(n.t-S[i].t)*u), Y(S[i].elev+(n.elev-S[i].elev)*u)-(3+5*Math.abs(Math.sin(i*5.3+k*2.1)))*sc]);
+    }}
+  }
+  var xs=X(1), right=[[xs+plotW*0.05,Y(8300)],[xs+plotW*0.08,Y(8450)],[xs+plotW*0.11,Y(7500)],[w-padR,Y(6600)]];
+  var mt=[[padL,Y(5700)]].concat(top,right,[[w-padR,H-padB],[padL,H-padB]]);
+  var back=[[padL,Y(6500)],[X(.2),Y(7100)],[X(.42),Y(7700)],[X(.58),Y(8200)],[X(.66),Y(8516)],[X(.72),Y(8100)],[X(.9),Y(7300)],[w-padR,Y(7000)],[w-padR,H-padB],[padL,H-padB]];
+
+  var g='<svg width="'+w+'" height="'+H+'" viewBox="0 0 '+w+' '+H+'" role="group" aria-label="Visinski profil rute od Base Campa do vrha Everesta">';
+  g+='<defs><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--peak)"/><stop offset="1" style="stop-color:var(--base)"/></linearGradient></defs>';
+  g+='<rect x="'+padL+'" y="'+padT+'" width="'+plotW+'" height="'+(Y(8000)-padT).toFixed(1)+'" fill="var(--zone)"/>';
+  [6000,7000,8000,9000].forEach(function(e){
+    g+='<line x1="'+padL+'" x2="'+(w-padR)+'" y1="'+Y(e).toFixed(1)+'" y2="'+Y(e).toFixed(1)+'" stroke="var(--line)" stroke-dasharray="2 4"/>';
+    g+='<text class="ax" x="'+(padL-8)+'" y="'+(Y(e)+4).toFixed(1)+'" text-anchor="end">'+fmt(e)+'</text>';
+  });
+  g+='<text class="ax" x="'+(padL-8)+'" y="'+(padT-4)+'" text-anchor="end">m</text>';
+  g+='<text class="zl" x="'+(padL+8)+'" y="'+(Y(8000)-7).toFixed(1)+'">ZONA SMRTI'+(compact?'':' · IZNAD 8 000 m')+'</text>';
+  g+='<polygon points="'+pts(back)+'" fill="var(--back)"/>';
+  if(!compact){g+='<text class="lh" x="'+X(.66).toFixed(1)+'" y="'+(Y(8516)-8).toFixed(1)+'" text-anchor="middle">Lhotse 8 516 m</text>'}
+  g+='<polygon points="'+pts(mt)+'" fill="url(#mt)" stroke="var(--muted)" stroke-opacity=".35"/>';
+  g+='<path d="'+path(0,S.length-1)+'" fill="none" stroke="var(--surface)" stroke-opacity=".7" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>';
+  if(sel<S.length-1){g+='<path d="'+path(sel,S.length-1)+'" fill="none" stroke="var(--route)" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>'}
+  if(sel>0){g+='<path d="'+path(0,sel)+'" fill="none" stroke="var(--route)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>'}
+  S.forEach(function(s,i){
+    var x=P[i][0], y=P[i][1], on=i===sel;
+    g+='<g class="st" data-i="'+i+'" tabindex="0" role="button" aria-pressed="'+on+'" aria-label="'+s.name+', '+(s.approx?'oko ':'')+fmt(s.elev)+' metara">';
+    g+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="18" fill="transparent"/>';
+    g+='<circle class="dot'+(on?' on':'')+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(on?9:6.5)+'"/>';
+    if(!compact){
+      var cls='nm halo'+(on?' sel':'');
+      if(i===0){
+        g+='<text class="'+cls+'" x="'+(x+13).toFixed(1)+'" y="'+(y-2).toFixed(1)+'">'+s.name+'</text><text class="el halo" x="'+(x+13).toFixed(1)+'" y="'+(y+11).toFixed(1)+'">'+elevText(s)+'</text>';
+      }else if(i===S.length-1){
+        g+='<text class="'+cls+'" x="'+x.toFixed(1)+'" y="'+(y-27).toFixed(1)+'" text-anchor="middle">'+s.name+'</text><text class="el halo" x="'+x.toFixed(1)+'" y="'+(y-14).toFixed(1)+'" text-anchor="middle">'+elevText(s)+'</text>';
+      }else{
+        g+='<text class="'+cls+'" x="'+(x-11).toFixed(1)+'" y="'+(y-22).toFixed(1)+'" text-anchor="end">'+s.name+'</text><text class="el halo" x="'+(x-11).toFixed(1)+'" y="'+(y-10).toFixed(1)+'" text-anchor="end">'+elevText(s)+'</text>';
+      }
+    }
+    g+='</g>';
+  });
+  g+='</svg>';
+  chartEl.innerHTML=g;
+  if(focusChart){var el=chartEl.querySelector('[data-i="'+sel+'"]');if(el){el.focus()}focusChart=false}
+}
+
+/* ---- niz postaja ---- */
+function buildChips(){
+  chipsEl.innerHTML=S.map(function(s,i){
+    return '<button type="button" class="chip" data-i="'+i+'" aria-current="'+(i===sel)+'"><span class="cn">'+s.name+'</span><span class="ce">'+elevText(s)+'</span></button>';
+  }).join('');
+}
+function markChips(scroll){
+  var btns=chipsEl.querySelectorAll('.chip');
+  Array.prototype.forEach.call(btns,function(b,i){b.setAttribute('aria-current',String(i===sel))});
+  if(scroll){var b=btns[sel];if(b){chipsEl.scrollTo({left:b.offsetLeft-(chipsEl.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}}
+}
+
+/* ---- panel ---- */
+function renderPanel(){
+  var s=S[sel], p=pressure(s.elev);
+  var left=SUMMIT-s.elev;
+  var enote=dec(s.elev/DINARA)+' × visina Dinare (1 831 m)'+(left>0?' · do vrha još '+fmt(left)+' m uspona':' · najviša točka');
+  panelEl.innerHTML=
+    '<div class="photo" id="photo"></div>'+
+    '<div class="pact"><label class="btn">Dodaj svoju fotografiju<input type="file" id="file" accept="image/*" hidden></label>'+
+    '<button type="button" class="btn" id="rm" hidden>Vrati ilustraciju</button>'+
+    '<a href="https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(s.commons)+'&ns6=1" target="_blank" rel="noopener">Fotografije na Wikimedia Commons ↗</a></div>'+
+    '<div class="pbody">'+
+    '<p class="kicker">Postaja '+(sel+1)+' od '+S.length+'</p>'+
+    '<h2>'+s.name+'</h2><p class="sub">'+s.sub+'</p>'+
+    '<div class="elevrow">'+(s.approx?'<span class="approx">oko</span>':'')+'<span class="big">'+fmt(s.elev)+'</span><span class="unit">m</span></div>'+
+    '<p class="enote">'+enote+'</p>'+
+    '<dl class="stats">'+
+    '<div class="stat"><dt>Temperatura</dt><dd id="tmp"></dd><small id="tmpn"></small></div>'+
+    '<div class="stat"><dt>Tlak zraka</dt><dd>'+Math.round(p*100)+' %</dd><small>tlaka na razini mora</small></div>'+
+    '<div class="stat"><dt>Voda ključa</dt><dd>'+Math.round(boiling(s.elev))+' °C</dd><small>na ovoj visini</small></div>'+
+    '</dl>'+
+    '<h3>Zanimljivosti</h3><ul class="facts">'+s.facts.map(function(f){return '<li>'+f+'</li>'}).join('')+'</ul></div>';
+  renderPhoto();
+  updateClimate();
+}
+function renderPhoto(){
+  var s=S[sel], box=$('#photo'), rm=$('#rm');
+  if(!box){return}
+  box.textContent='';
+  if(photos[s.id]){
+    var im=document.createElement('img');
+    im.src=photos[s.id]; im.alt='Tvoja fotografija: '+s.name;
+    box.appendChild(im);
+    box.insertAdjacentHTML('beforeend','<span class="tag">Tvoja fotografija</span>');
+    rm.hidden=false;
+  }else{
+    box.innerHTML=scene(s)+'<span class="tag">Ilustracija</span>';
+    rm.hidden=true;
+  }
+}
+function updateClimate(){
+  var t=$('#tmp'), n=$('#tmpn');
+  if(!t){return}
+  t.textContent=deg(tempAt(S[sel].elev));
+  n.textContent='procjena za '+nepalNow().label+' po vremenu na Everestu';
+}
+
+/* ---- vlastite fotografije ---- */
+function loadSaved(){
+  S.forEach(function(s){try{var v=localStorage.getItem('everest-photo-'+s.id);if(v){photos[s.id]=v}}catch(e){}});
+}
+function handleFile(file,id){
+  if(!file||file.type.indexOf('image/')!==0){return}
+  var img=new Image(), url=URL.createObjectURL(file);
+  img.onload=function(){
+    var m=960, k=Math.min(1,m/Math.max(img.width,img.height));
+    var c=document.createElement('canvas');
+    c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    var data=null;
+    try{data=c.toDataURL('image/jpeg',0.82)}catch(e){}
+    URL.revokeObjectURL(url);
+    if(!data){return}
+    photos[id]=data;
+    try{localStorage.setItem('everest-photo-'+id,data)}catch(e){}
+    if(S[sel].id===id){renderPhoto()}
+  };
+  img.onerror=function(){URL.revokeObjectURL(url)};
+  img.src=url;
+}
+
+/* ---- odabir ---- */
+function select(i,opts){
+  opts=opts||{};
+  if(i<0||i>=S.length){return}
+  var changed=i!==sel;
+  sel=i;
+  if(opts.focusChart){focusChart=true}
+  renderChart(); markChips(true);
+  if(changed||opts.force){renderPanel()}
+  if(!opts.fromHash){try{location.replace('#'+S[sel].id)}catch(e){}}
+}
+chartEl.addEventListener('click',function(e){
+  var g=e.target.closest('[data-i]'); if(g){select(+g.getAttribute('data-i'))}
+});
+chartEl.addEventListener('keydown',function(e){
+  var g=e.target.closest&&e.target.closest('[data-i]');
+  if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(+g.getAttribute('data-i'),{focusChart:true})}
+  if(g&&(e.key==='ArrowRight'||e.key==='ArrowUp')){e.preventDefault();select(sel+1,{focusChart:true})}
+  if(g&&(e.key==='ArrowLeft'||e.key==='ArrowDown')){e.preventDefault();select(sel-1,{focusChart:true})}
+});
+chipsEl.addEventListener('click',function(e){
+  var b=e.target.closest('[data-i]'); if(b){select(+b.getAttribute('data-i'))}
+});
+chipsEl.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();
+    var j=sel+(e.key==='ArrowRight'?1:-1);
+    if(j>=0&&j<S.length){select(j);var b=chipsEl.querySelectorAll('.chip')[j];if(b){b.focus()}}
+  }
+});
+panelEl.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='file'){handleFile(e.target.files&&e.target.files[0],S[sel].id);e.target.value=''}
+});
+panelEl.addEventListener('click',function(e){
+  if(e.target&&e.target.id==='rm'){
+    var id=S[sel].id; delete photos[id];
+    try{localStorage.removeItem('everest-photo-'+id)}catch(err){}
+    renderPhoto();
+  }
+});
+window.addEventListener('hashchange',function(){
+  var j=S.map(function(s){return s.id}).indexOf(location.hash.slice(1));
+  if(j>=0&&j!==sel){select(j,{fromHash:true})}
+});
+if(typeof ResizeObserver!=='undefined'){
+  new ResizeObserver(function(){
+    if(Math.abs((chartEl.clientWidth||0)-lastW)>1){renderChart()}
+  }).observe(chartEl);
+}else{window.addEventListener('resize',renderChart)}
+setInterval(updateClimate,60000);
+
+/* ---- start ---- */
+loadSaved();
+var h0=S.map(function(s){return s.id}).indexOf(location.hash.slice(1));
+if(h0>=0){sel=h0}
+buildChips(); renderChart(); markChips(false); renderPanel();
+})();
+</script>
+
+</body></html>
